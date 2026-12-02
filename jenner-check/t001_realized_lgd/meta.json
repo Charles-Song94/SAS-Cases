@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_realized_lgd",
+  "source_file": "Project_1.sas",
+  "source_blob_sha": "0d2ee92ba32098b5291c37f444a9860ce85e8c9a",
+  "source_commit": "8c5151e6d0ce239a8176fa225019005d04c6f6b0",
+  "notes": "Realized-LGD merge/discount pipeline; mock client/facility/transaction tables created in autoexec; libname path rewritten to \".\""
+}

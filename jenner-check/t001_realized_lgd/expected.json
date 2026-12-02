@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-02T08:55:00Z",
+  "_captured_run_id": "r_c63d7484daca42578b071269960fcd14",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.LGD has 8 observations and 8 variables.",
+    "NOTE: The data set WORK.LGD_REALIZED has 3 observations and 10 variables.",
+    "NOTE: The data set WORK.LGD_REALIZED2 has 3 observations and 11 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
