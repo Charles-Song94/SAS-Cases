@@ -1,0 +1,21 @@
+{
+  "_captured_at": "2026-12-02T08:55:00Z",
+  "_captured_run_id": "r_cb4e6d60c53042839af5833abc4632e9",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: Table WORK.SUMMARY created, with 1 rows and 4 columns.",
+    "NOTE: Table WORK.ALERT created, with 2 rows and 14 columns.",
+    "NOTE: Table WORK.VALIDATION created, with 1 rows and 6 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "Variable amount already exists on file WORK.T1."
+    ]
+  }
+}

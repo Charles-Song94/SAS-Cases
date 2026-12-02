@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_fraud_pos_rules",
+  "source_file": "Project_2.sas",
+  "source_blob_sha": "383bd45cae2b817ae53f5998a4ae64a5d7ad8a9d",
+  "source_commit": "8c5151e6d0ce239a8176fa225019005d04c6f6b0",
+  "notes": "Fraud POS rule analysis in PROC SQL; mock txn_data_v9 (48 rows) created in autoexec; libname path rewritten to \".\""
+}

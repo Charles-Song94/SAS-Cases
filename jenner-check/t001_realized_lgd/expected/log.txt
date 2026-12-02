@@ -1,0 +1,161 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          libname disk ".";
+NOTE: Library DISK assigned path=..
+3          data disk.client;
+4            input id name $ ;
+5            datalines;
+10         ;
+11         run;
+NOTE: DATA DISK.CLIENT
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set DISK.CLIENT has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+12         data disk.facility;
+13           input id fid outstanding df_date;
+14           datalines;
+20         ;
+21         run;
+NOTE: DATA DISK.FACILITY
+
+NOTE: Processing inline DATALINES (5 lines)
+
+NOTE: The data set DISK.FACILITY has 5 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+22         data disk.transaction;
+23           input fid trans_date :$9. trans_amt;
+24           datalines;
+33         ;
+34         run;
+NOTE: DATA DISK.TRANSACTION
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set DISK.TRANSACTION has 8 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+35
+36         libname disk ".";
+NOTE: Library DISK assigned path=..
+37
+38         *Case Study: calculate realized LGD;
+39         *step 1: merge facility and client(borrower) data;
+40         proc sort data=disk.client out=client;
+41           by id;
+42         run;
+NOTE: PROC SORT data=DISK.CLIENT
+
+NOTE: There were 4 observations read from the data set DISK.CLIENT.
+NOTE: The data set WORK.CLIENT has 4 observations and 2 variables.
+NOTE: PROC SORT statement used.
+43         proc sort data=disk.facility out=facility;
+44           by id;
+45         run;
+NOTE: PROC SORT data=DISK.FACILITY
+
+NOTE: There were 5 observations read from the data set DISK.FACILITY.
+NOTE: The data set WORK.FACILITY has 5 observations and 4 variables.
+NOTE: PROC SORT statement used.
+46
+47         *think: what type of join should we perform here? left join, right joint, inner join or full join;
+48         data client_facility;
+49           merge client(in=a) facility(in=b);
+50           by id;
+51           if a=1 and b=1;
+52         run;
+NOTE: DATA WORK.CLIENT_FACILITY
+
+
+NOTE: There were 4 observations read from the data set WORK.CLIENT.
+NOTE: There were 5 observations read from the data set WORK.FACILITY.
+NOTE: The data set WORK.CLIENT_FACILITY has 4 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+53
+54
+55         *Step 2: merge client_facility and transaction data, select post-default transactions only;
+56         *in this step we can also set up the discount rate and calculate the discounted cash flow amount;
+57         proc sort data=client_facility;
+58           by fid;
+59         run;
+NOTE: PROC SORT data=WORK.CLIENT_FACILITY
+
+NOTE: There were 4 observations read from the data set WORK.CLIENT_FACILITY.
+NOTE: The data set WORK.CLIENT_FACILITY has 4 observations and 5 variables.
+NOTE: PROC SORT statement used.
+60         proc sort data=disk.transaction out=transaction;
+61           by fid;
+62         run;
+NOTE: PROC SORT data=DISK.TRANSACTION
+
+NOTE: There were 8 observations read from the data set DISK.TRANSACTION.
+NOTE: The data set WORK.TRANSACTION has 8 observations and 3 variables.
+NOTE: PROC SORT statement used.
+63
+64         *what join to take?;
+65         data lgd;
+66           merge client_facility(in=a) transaction(in=b);
+67           by fid;
+68           if a = 1;
+69
+70           trans_date_num = input(trans_date,date9.);
+71           if trans_date_num >= df_date or trans_date_num = .;
+72
+73
+74         run;
+NOTE: DATA WORK.LGD
+
+
+NOTE: There were 4 observations read from the data set WORK.CLIENT_FACILITY.
+NOTE: There were 8 observations read from the data set WORK.TRANSACTION.
+NOTE: The data set WORK.LGD has 8 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+75
+76
+77         *step 3: calculate LGD for each facility;
+78         *outstanding trans_amt trans_date_num df_date 10%;
+79         *exclude outstanding = 0;
+80         *first.by last.by;
+81
+82         data lgd_realized;
+83           set lgd;
+84           by fid;
+85           where outstanding ne 0;
+86           discounted_trans_amt =
+87         	trans_amt/(1+0.1)**((trans_date_num-df_date)/365);
+88           if first.fid then sum = 0;
+89           sum + discounted_trans_amt;
+90           if last.fid then output;
+91         run;
+NOTE: DATA WORK.LGD_REALIZED
+
+
+NOTE: There were 7 observations read from the data set WORK.LGD.
+      WHERE outstanding not = 0;
+NOTE: The data set WORK.LGD_REALIZED has 3 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+92
+93         data lgd_realized2;
+94           set lgd_realized;
+95           lgd = (outstanding - sum)/outstanding;
+96         run;
+NOTE: DATA WORK.LGD_REALIZED2
+
+
+NOTE: There were 3 observations read from the data set WORK.LGD_REALIZED.
+NOTE: The data set WORK.LGD_REALIZED2 has 3 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
